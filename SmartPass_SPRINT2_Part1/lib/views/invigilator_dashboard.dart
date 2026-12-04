@@ -15,6 +15,11 @@ import '../viewmodels/qr_scan_viewmodel.dart';
 import 'qr_scan_view.dart';
 import '../viewmodels/hall_movement_viewmodel.dart';
 import 'hall_movement_view.dart';
+// Sprint 2 – Real-Time Break Monitoring (Elisa)
+import '../viewmodels/break_monitoring_viewmodel.dart';
+import 'active_out_view.dart';
+import 'total_breaks_view.dart';
+import 'break_detail_view.dart';
 
 const kMaroon = Color(0xFF990000);
 const kDarkGrey = Color(0xFF444444);
@@ -172,6 +177,23 @@ class PlaceholderPage extends StatelessWidget {
 void _open(BuildContext context, String title) {
   Navigator.of(context)
       .push(MaterialPageRoute(builder: (_) => PlaceholderPage(title: title)));
+}
+
+// Sprint 2 – Real-Time Break Monitoring (Elisa)
+// Same exam id that Manual Check-In writes to.
+const kBreakExamId = 'demo-exam-123';
+
+void _openBreakMonitoring(BuildContext context, String title) {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => ChangeNotifierProvider(
+        create: (_) => BreakMonitoringViewModel(examId: kBreakExamId),
+        child: title == 'Total Breaks'
+            ? const TotalBreaksView()
+            : const ActiveOutView(),
+      ),
+    ),
+  );
 }
 
 void _openProfile(BuildContext context, String roleLabel) {
@@ -352,12 +374,22 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
               ),
               const SizedBox(height: 12),
               if (vm.isHall) ...[
-                _StatsRow(vm: vm, onTap: (title) => _open(context, title)),
+                _StatsRow(
+                  vm: vm,
+                  onTap: (title) => _openBreakMonitoring(context, title),
+                ),
                 const SizedBox(height: 12),
               ],
               _ActiveStudentsCard(
                 students: vm.activeStudents,
-                onTap: (s) => _open(context, s.name),
+                onTap: (s) => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BreakDetailView.forStudent(
+                      examId: kBreakExamId,
+                      matric: s.matric,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
               _WaitingCard(vm: vm, onTap: (s) => _open(context, s.name)),
