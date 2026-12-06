@@ -49,8 +49,8 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
   ];
 
   final List<WaitingStudent> waitingStudents = const [
-    WaitingStudent(name: 'Siti Binti Ahmad', matric: 'A270003', isFemale: true),
-    WaitingStudent(name: 'Farah Binti Omar', matric: 'A270004', isFemale: true),
+    WaitingStudent(name: 'Siti Binti Ahmad', matric: 'A270003', seat: '0024', isFemale: true),
+    WaitingStudent(name: 'Farah Binti Omar', matric: 'A270004', seat: '0031', isFemale: true),
   ];
 
   String get quotaNote {

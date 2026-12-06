@@ -1,142 +1,16 @@
-// Nanti pecahkan ikut MVVM:
-//   models/active_student.dart
-//   viewmodels/invigilator_dashboard_viewmodel.dart
-//   views/invigilator_dashboard_page.dart (+ ProfilePage, PlaceholderPage)
-
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/invigilator_model.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/invigilator_dashboard_viewmodel.dart';
 
 const kMaroon = Color(0xFF990000);
 const kDarkGrey = Color(0xFF444444);
 const kFemale = Color(0xFFFF8A8A);
 const kMale = Color(0xFF4A7BFF);
-
-// ───────────────────────── MODEL ─────────────────────────
-
-enum InvigilatorRole { hallInvigilator, observer }
-
-class ActiveStudent {
-  final String name;
-  final String matric;
-  final String timer;
-  final bool overTime;
-  final bool isFemale;
-
-  const ActiveStudent({
-    required this.name,
-    required this.matric,
-    required this.timer,
-    this.overTime = false,
-    this.isFemale = false,
-  });
-}
-
-class WaitingStudent {
-  final String name;
-  final String matric;
-  final bool isFemale;
-
-  const WaitingStudent({
-    required this.name,
-    required this.matric,
-    this.isFemale = false,
-  });
-}
-
-class DashboardAction {
-  final String label;
-  final IconData icon;
-  final int badge;
-
-  const DashboardAction(this.label, this.icon, {this.badge = 0});
-}
-
-// ───────────────────────── VIEWMODEL ─────────────────────────
-
-class InvigilatorDashboardViewModel extends ChangeNotifier {
-  InvigilatorRole _role;
-
-  InvigilatorDashboardViewModel(this._role);
-
-  InvigilatorRole get role => _role;
-  bool get isHall => _role == InvigilatorRole.hallInvigilator;
-  String get roleLabel => isHall ? 'Hall Invigilator' : 'Observer';
-
-  // Switch ON = Hall Invigilator, OFF = Observer
-  void setHall(bool value) {
-    _role = value ? InvigilatorRole.hallInvigilator : InvigilatorRole.observer;
-    notifyListeners();
-  }
-
-  String get userName => 'User';
-  String get examInfo =>
-      "Today's exam is at DK8, N24,\nFaculty of Computing, UTM";
-
-  int get quota => 2;
-
-  // Dikira terus dari senarai active supaya sentiasa konsisten
-  int get femaleOut => activeStudents.where((s) => s.isFemale).length;
-  int get maleOut => activeStudents.where((s) => !s.isFemale).length;
-  bool get femaleFull => femaleOut >= quota;
-  bool get maleFull => maleOut >= quota;
-
-  int get totalFemaleBreaks => 3;
-  int get totalMaleBreaks => 4;
-
-  int get unreadChats => 1;
-
-  final List<ActiveStudent> activeStudents = const [
-    ActiveStudent(
-      name: 'Nurul Binti Samad',
-      matric: 'A270000',
-      timer: '15:00',
-      overTime: true,
-      isFemale: true,
-    ),
-    ActiveStudent(
-      name: 'Aina Binti Hassan',
-      matric: 'A270002',
-      timer: '7:30',
-      isFemale: true,
-    ),
-    ActiveStudent(name: 'Ahmad Bin Ali', matric: 'A270001', timer: '3:00'),
-  ];
-
-  final List<WaitingStudent> waitingStudents = const [
-    WaitingStudent(name: 'Siti Binti Ahmad', matric: 'A270003', isFemale: true),
-    WaitingStudent(name: 'Farah Binti Omar', matric: 'A270004', isFemale: true),
-  ];
-
-  String get quotaNote {
-    final parts = <String>[
-      if (femaleFull) 'Female full',
-      if (maleFull) 'Male full',
-    ];
-    return parts.join(' · ');
-  }
-
-  List<DashboardAction> get actions {
-    final chat = DashboardAction(
-      'In-App\nChat',
-      Icons.chat_bubble,
-      badge: unreadChats,
-    );
-    const detail = DashboardAction('Examination\nDetail', Icons.fact_check);
-
-    if (!isHall) return [chat, detail];
-
-    return [
-      const DashboardAction('QR Scan', Icons.qr_code_scanner),
-      const DashboardAction('Manual\nCheck-In', Icons.edit_note),
-      chat,
-      detail,
-    ];
-  }
-}
 
 // ───────────────────────── VIEW ─────────────────────────
 
@@ -1296,7 +1170,30 @@ class _WaitingTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.hourglass_empty, color: kMaroon),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: kMaroon,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Seat',
+                      style: TextStyle(color: Colors.white70, fontSize: 9),
+                    ),
+                    Text(
+                      student.seat,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
