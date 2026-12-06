@@ -1,0 +1,86 @@
+SmartPass - Sprint 2 Part 2: Real-Time Break Monitoring (Elisa Afira)
+Built on top of SmartPass_SPRINT2_Part1 (Zahin). Week 8: 30/11/2026 - 4/12/2026.
+
+Pages (follow the "Active Student Break Detail Page" wireframes)
+
+    1. Active Out  (Dashboard > tap "Active Out" card)            FR07, FR15
+        - Out now / Female x/2 / Male x/2 tiles (Full or "n free"), overtime count.
+        - Longest and Average time of the students who are out now.
+        - All / Female / Male filter. Each student shows a live timer.
+        - Overtime students show "· Overtime" and a dark timer.
+        - Tap a student to open the Break Detail.
+
+    2. Total Breaks  (Dashboard > tap "Total Breaks" card)        FR08
+        - "Today · course · hall", total breaks today, female / male split + donut.
+        - Average, Longest and Overtime count for the day.
+        - Peak times: departures per 30 minutes, busiest slot in maroon.
+        - Finished breaks list (tap to see the record).
+        - Top-right icon jumps to Active Out.
+
+    3. Break Detail  (tap a student on Active Out or on the dashboard)   FR10, FR11, FR12
+        - Student name, matric, seat, gender, hall.
+        - OUT OF HALL: elapsed ring, time out, approved by, metal detector,
+          "Add note or flag..." (saved to Firestore).
+        - OVERTIME (> 15:00): "Over the time limit" banner, OVERTIME ring with
+          "+m:ss over", time limit, flag, End Session + Alert in Chat.
+        - End Session sheet: reason (Overtime / Returned early / Other),
+          time in (now), optional note, Cancel / End Session.
+        - Finished break: BACK IN HALL with time in, total, reason, notes.
+
+CRUD on washroomBreaks (same collection Manual Check-In writes to)
+
+    - Create : Manual Check-In (Zahin) creates the break. Alert in Chat creates a
+               document in "breakAlerts".
+    - Read   : live snapshots() streams, so every invigilator sees the same
+               data straight away (real-time sync).
+    - Update : note, flag, and End Session (inAt, durationSeconds, endReason,
+               endNote, endedBy).
+    - End Session uses a Firestore transaction, so if two invigilators press
+      it at the same time only one return time is saved (NFR6).
+
+Fields added to a washroomBreaks document when a session ends:
+    inAt, durationSeconds, endReason, endNote, flag ('Overtime'), endedBy,
+    note, alertSent, updatedAt
+Optional fields read if present (defaults in brackets):
+    hall ('DK8'), approvedBy ('Recorder')
+
+New files (MVVM)
+
+lib/
+├── models/
+│   └── break_record.dart               # one washroom break + timer helpers
+├── services/
+│   └── break_monitoring_service.dart   # Firestore read / update / transaction
+├── viewmodels/
+│   ├── break_monitoring_viewmodel.dart # Active Out + Total Breaks (live, ticks every second)
+│   └── break_detail_viewmodel.dart     # one break: note, end session, alert
+├── views/
+│   ├── active_out_view.dart
+│   ├── total_breaks_view.dart
+│   └── break_detail_view.dart          # includes the End Session sheet
+└── widgets/
+    └── break_widgets.dart              # app bar, pills, ring, donut, bottom nav
+test/
+└── break_monitoring_test.dart          # 7 tests, no Firebase needed
+
+Only change to existing code: lib/views/invigilator_dashboard.dart
+    - Active Out / Total Breaks cards now open the new pages (were placeholders).
+    - Tapping a student in the dashboard list opens their Break Detail.
+    - Uses the same exam id as Manual Check-In: 'demo-exam-123'.
+    Nothing else in the teammates' files was changed.
+
+Notes for the team
+    - Time limit is 15:00 ("sample" in the wireframe). Change it with
+      BreakMonitoringViewModel(overtimeLimit: ...) / BreakDetailView(overtimeLimit: ...).
+    - Balqis (In-App Chat): overtime alerts are saved in "breakAlerts"
+      (examId, studentName, message, senderEmail, createdAt, read). You can show
+      them in the chat. The chat icon on Break Detail opens the chat placeholder for now.
+    - The student list on the dashboard itself is still sample data from Sprint 1.
+      Students checked in through Manual Check-In appear on the Active Out page.
+
+How to test
+    1. Log in as invigilator > Manual Check-In a student (metal detector on).
+    2. Dashboard > Active Out: the student appears with a running timer.
+    3. Tap the student > Break Detail > add a note > End Session > pick reason.
+    4. Dashboard > Total Breaks: the break is counted and listed under Finished breaks.
+    flutter test test/break_monitoring_test.dart

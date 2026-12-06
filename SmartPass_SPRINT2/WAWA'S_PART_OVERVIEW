@@ -1,0 +1,67 @@
+WAWA'S PART – Sprint 2: Waiting List Management
+(Student Waiting List & Digital Examination Slip with QR)
+
+BASE
+  This folder = Sprint 1 final UI (Exam Info, Edit Profile, live profile) +
+  Zahin's Manual Check-In / QR Scan / Hall Movement + Elisa's Break Monitoring
+  + Wawa's Waiting List and Digital Slip.
+
+FEATURES
+1. Waiting list (invigilator)
+   - Manual Check-In: if the gender quota (max 2 out) is full, the student is
+     saved into Firestore `waitingList` instead of just being rejected.
+   - Dashboard is now live: Active Out, Waiting (with Seat chip), Total Breaks
+     and "Female/Male full" all read the same Firestore data as the detail pages.
+   - Waiting card / drawer -> Waiting List page: Female and Male queues, FIFO by
+     request time (FR09), live "Waiting mm:ss" timer, quota banner.
+   - CRUD: Create (on check-in), Read (realtime), Update (edit seat),
+     Delete (remove), Next (promote head of queue into an active break).
+     Next is disabled while that gender's quota is still full.
+2. Digital examination slip (student) – follows the wireframe flow
+   - Examination Slip tab: choose a Session (e.g. 2026/2027 - 1).
+   - Slip page for that session: student details, registered subjects
+     (code, title, section, credit, total credits) and a QR of the matric
+     number (FR03). Subjects are SAMPLE data (lib/models/exam_slip_data.dart).
+   - "Download Slip" builds an A4 PDF with the same content and the QR (FR02).
+   - The Examination Information page was removed from the student app.
+3. Manual Check-In result: when the quota is full the student is added to the
+   waiting list and the screen offers "Back to Dashboard".
+
+4. Student UI restyled to match the invigilator dashboard: same font and sizes
+   (lib/theme/app_theme.dart), maroon greeting card, 2-column tiles, bottom
+   nav circles and side menu (greeting_card, home_tile, home_screen,
+   bottom_nav, app_drawer).
+
+FILES (new)
+  lib/models/waiting_entry.dart
+  lib/services/waiting_list_service.dart
+  lib/services/slip_pdf_service.dart
+  lib/viewmodels/waiting_list_viewmodel.dart
+  lib/views/waiting_list_view.dart
+  lib/widgets/slip_qr_card.dart
+  lib/models/exam_slip_data.dart
+  lib/screens/exam_slip_detail_screen.dart
+  test/waiting_list_test.dart
+
+FILES (edited, shared)
+  lib/viewmodels/invigilator_dashboard_viewmodel.dart - live data
+  lib/views/invigilator_dashboard.dart  - wiring to Manual Check-In, QR, Active Out,
+                                          Total Breaks, Break Detail, Waiting List, Hall Movement
+  lib/viewmodels/manual_check_in_viewmodel.dart - add to waiting list when quota full
+  lib/screens/exam_slip_screen.dart - session list
+  lib/screens/home_screen.dart, lib/screens/app_shell.dart - removed Examination Information
+  lib/views/manual_check_in_view.dart - waiting-list message + Back to Dashboard
+  lib/services/firestore_service.dart - Zahin's check-in methods (streams sorted on device)
+  lib/services/auth_service.dart, lib/viewmodels/auth_viewmodel.dart,
+  lib/views/register_view.dart - gender field (needed for quota)
+  pubspec.yaml - qr_flutter, pdf, printing
+
+FIRESTORE `waitingList/{id}`
+  examId, studentId (matric), studentName, seatNumber, gender ('Female'/'Male'),
+  metalDetectorChecked, requestedAt (serverTimestamp)
+  Needs a security rule: allow read, write for signed-in users.
+
+KNOWN LIMITS
+  - Promote checks quota in the UI, not in a server transaction.
+  - Accounts registered before the gender field existed default to Female.
+  - QR scanning is Sprint 3 (mocked); the QR payload is the matric number.
