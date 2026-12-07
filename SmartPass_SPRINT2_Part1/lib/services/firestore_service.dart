@@ -123,4 +123,49 @@ class FirestoreService {
       'faculty': faculty,
     });
   }
+
+  Stream<List<Map<String, dynamic>>> watchInvigilatorsForExam(
+    String examId,
+  ) {
+    if (examId.isEmpty) {
+      return Stream.value([]);
+    }
+
+    return _db
+        .collection('exams')
+        .doc(examId)
+        .snapshots()
+        .asyncMap((examDoc) async {
+      final examData = examDoc.data();
+      final rawIds = examData?['invigilatorIds'];
+
+      if (rawIds is! List || rawIds.isEmpty) {
+        return <Map<String, dynamic>>[];
+      }
+
+      final ids = rawIds
+          .whereType<String>()
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      final userDocs = await Future.wait(
+        ids.map((uid) => _db.collection('users').doc(uid).get()),
+      );
+
+      return userDocs
+          .where((doc) => doc.exists)
+          .where((doc) => doc.data()?['role'] == 'invigilator')
+          .map((doc) {
+            final user = doc.data()!;
+
+            return <String, dynamic>{
+              'uid': doc.id,
+              'name': user['name'] ?? 'Unknown',
+              'universityId': user['universityId'] ?? '',
+            };
+          })
+          .toList();
+    });
+  }
 }

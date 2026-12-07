@@ -38,7 +38,13 @@ class ManualCheckInViewModel extends ChangeNotifier {
       // 2. Extract real name and gender from database
       final realName = studentData['name'] ?? 'Unknown Name';
       // Assuming you saved gender during registration. If not, default to Female/Male.
-      final realGender = studentData['gender'] ?? 'Female'; 
+      final realGender = studentData['gender']?.toString();
+
+        if (realGender == null ||
+            !['Female', 'Male'].contains(realGender)) {
+          _error = 'Student gender is missing or invalid.';
+          return;
+        }
 
       // 3. Check quota
       final isFull = await _firestoreService.isQuotaFull(examId, realGender, maxQuota);

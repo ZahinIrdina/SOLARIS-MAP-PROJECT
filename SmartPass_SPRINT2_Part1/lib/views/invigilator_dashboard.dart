@@ -21,6 +21,9 @@ import 'active_out_view.dart';
 import 'total_breaks_view.dart';
 import 'break_detail_view.dart';
 
+import 'examination_details_view.dart';
+import 'in_app_chat_view.dart';
+
 const kMaroon = Color(0xFF990000);
 const kDarkGrey = Color(0xFF444444);
 const kFemale = Color(0xFFFF8A8A);
@@ -181,7 +184,7 @@ void _open(BuildContext context, String title) {
 
 // Sprint 2 – Real-Time Break Monitoring (Elisa)
 // Same exam id that Manual Check-In writes to.
-const kBreakExamId = 'demo-exam-123';
+const kBreakExamId = 'SAMPLE-DK8';
 
 void _openBreakMonitoring(BuildContext context, String title) {
   Navigator.of(context).push(
@@ -420,11 +423,27 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
                         ),
                       ),
                     );
-                  } 
-                  // 3. Placeholders
-                  else {
-                    _open(context, a.label.replaceAll('\n', ' '));
-                  }
+                  } else if (a.label.contains('Examination')) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ExaminationDetailsView(
+                            examId: kBreakExamId,
+                          ),
+                        ),
+                      );
+                    } else if (
+                      a.label.replaceAll('\n', ' ').contains('In-App Chat')
+                    ) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const InAppChatView(),
+                        ),
+                      );
+                    } else {
+                      _open(context, a.label.replaceAll('\n', ' '));
+                    }
                 },
               ),
             ],
