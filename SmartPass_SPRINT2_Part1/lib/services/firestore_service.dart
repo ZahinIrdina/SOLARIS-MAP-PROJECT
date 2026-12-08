@@ -19,6 +19,15 @@ class FirestoreService {
     });
   }
 
+  // Watch all examinations and their details.
+  Stream<List<Exam>> watchAllExams() {
+    return _db.collection('exams').snapshots().map((snapshot) {
+      return snapshot.docs
+          .map((doc) => Exam.fromDoc(doc))
+          .toList();
+    });
+  }
+
   // ─────────────────────────────────────────────
   // WASHROOM BREAKS
   // ─────────────────────────────────────────────
