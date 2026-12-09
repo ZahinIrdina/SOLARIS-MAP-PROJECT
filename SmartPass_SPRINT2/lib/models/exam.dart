@@ -10,11 +10,13 @@ class Exam {
     required this.location,
     this.startsAt,
     this.endsAt,
+    this.academicSession = '',
   });
 
   final String id;
   final String courseCode;
   final String courseName;
+  final String academicSession;
 
   /// Hall, e.g. "DK8".
   final String hall;
@@ -34,6 +36,7 @@ class Exam {
       location: (d['location'] as String?) ?? '',
       startsAt: (d['startsAt'] as Timestamp?)?.toDate(),
       endsAt: (d['endsAt'] as Timestamp?)?.toDate(),
+      academicSession: (d['academicSession'] as String?) ?? '',
     );
   }
 

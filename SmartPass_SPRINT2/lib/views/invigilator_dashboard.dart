@@ -20,6 +20,9 @@ import 'break_detail_view.dart';
 // Sprint 2 – Waiting List Management (Wawa)
 import '../viewmodels/waiting_list_viewmodel.dart';
 import 'waiting_list_view.dart';
+// Sprint 2 – examination details (Nas)
+import 'examination_details_view.dart';
+import 'in_app_chat_view.dart';
 
 const kMaroon = Color(0xFF990000);
 const kDarkGrey = Color(0xFF444444);
@@ -695,9 +698,25 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
                     _openManualCheckIn(context);
                   } else if (a.label.contains('QR')) {
                     _openQrScan(context);
-                  } else {
-                    _open(context, a.label.replaceAll('\n', ' '));
-                  }
+                  } else if (a.label.contains('Examination')) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ExaminationDetailsView(
+                          examId: kBreakExamId,
+                        ),
+                      ),
+                    );
+                  } else if (
+                      a.label.replaceAll('\n', ' ').contains('In-App Chat')
+                    ) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const InAppChatView(),
+                        ),
+                      );
+                    }
                 },
               ),
             ],
