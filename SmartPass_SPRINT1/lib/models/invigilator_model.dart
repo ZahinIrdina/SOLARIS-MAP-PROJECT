@@ -21,11 +21,13 @@ class ActiveStudent {
 class WaitingStudent {
   final String name;
   final String matric;
+  final String seat;
   final bool isFemale;
 
   const WaitingStudent({
     required this.name,
     required this.matric,
+    required this.seat,
     this.isFemale = false,
   });
 }
