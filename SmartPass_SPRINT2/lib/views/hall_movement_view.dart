@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/hall_movement_viewmodel.dart';
 import '../services/firestore_service.dart';
-import '../models/washroom_break.dart';
-import '../utils/format.dart'; // Assuming you have formatDate/formatTime here
+import '../models/break_record.dart';
+import '../utils/format.dart';
 
 class HallMovementView extends StatelessWidget {
   const HallMovementView({super.key});
@@ -23,9 +23,9 @@ class HallMovementView extends StatelessWidget {
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             if (vm.selectedYear != null) {
-              vm.goBack(); // Go back one level
+              vm.goBack(); 
             } else {
-              Navigator.pop(context); // Exit screen
+              Navigator.pop(context); 
             }
           },
         ),
@@ -39,18 +39,16 @@ class HallMovementView extends StatelessWidget {
 
   Widget _buildCurrentScreen(BuildContext context, HallMovementViewModel vm) {
     if (vm.selectedCourse != null) {
-      return _CourseLogsScreen(courseCode: vm.selectedCourse!, courseName: _getCourseName(vm));
+      return _CourseLogsScreen(courseCode: vm.selectedCourse!);
     } else if (vm.selectedYear != null) {
+      // Show loading if fetching courses
+      if (vm.isLoadingCourses) {
+        return const Center(child: CircularProgressIndicator());
+      }
       return _CourseSelectionScreen(vm: vm);
     } else {
       return _YearSelectionScreen(vm: vm);
     }
-  }
-
-  String _getCourseName(HallMovementViewModel vm) {
-    final courses = vm.coursesForSelectedYear;
-    final course = courses.firstWhere((c) => c['code'] == vm.selectedCourse, orElse: () => {});
-    return course['name'] ?? '';
   }
 }
 
@@ -81,7 +79,7 @@ class _YearSelectionScreen extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// SCREEN 2: COURSE SELECTION
+// SCREEN 2: COURSE SELECTION (DYNAMIC)
 // ─────────────────────────────────────────────
 class _CourseSelectionScreen extends StatelessWidget {
   final HallMovementViewModel vm;
@@ -89,16 +87,20 @@ class _CourseSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (vm.dynamicCourses.isEmpty) {
+      return const Center(child: Text('No courses found in the database.'));
+    }
+
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         const Text('Courses', style: TextStyle(fontSize: 18, color: Colors.black54)),
         const SizedBox(height: 20),
-        ...vm.coursesForSelectedYear.map((course) => Padding(
+        ...vm.dynamicCourses.map((examId) => Padding(
           padding: const EdgeInsets.only(bottom: 15),
           child: _buildMaroonButton(
-            text: '${course['code']} - ${course['name']}',
-            onTap: () => vm.selectCourse(course['code']!),
+            text: examId, // e.g., 'demo-exam-123'
+            onTap: () => vm.selectCourse(examId),
           ),
         )),
       ],
@@ -111,16 +113,18 @@ class _CourseSelectionScreen extends StatelessWidget {
 // ─────────────────────────────────────────────
 class _CourseLogsScreen extends StatelessWidget {
   final String courseCode;
-  final String courseName;
-  const _CourseLogsScreen({required this.courseCode, required this.courseName});
+  const _CourseLogsScreen({required this.courseCode});
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<WashroomBreak>>(
+    return StreamBuilder<List<BreakRecord>>(
       stream: FirestoreService.instance.getCompletedBreaksForCourse(courseCode),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
         }
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(child: Text('No completed logs found for this course.'));
@@ -140,7 +144,9 @@ class _CourseLogsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLogCard(WashroomBreak log) {
+  Widget _buildLogCard(BreakRecord log) {
+    final bool isOvertime = log.isOvertime(DateTime.now(), const Duration(minutes: 15));
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 15),
       padding: const EdgeInsets.all(15),
@@ -158,17 +164,37 @@ class _CourseLogsScreen extends StatelessWidget {
                 log.studentName,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF990000)),
               ),
-              if (log.inAt != null)
-                Text(
-                  '${formatTime(log.outAt)} - ${formatTime(log.inAt!)}',
-                  style: const TextStyle(fontSize: 12, color: Colors.black87),
-                ),
+              Text(
+                'Seat No.: ${log.seatNumber}',
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
+              ),
             ],
           ),
-          const SizedBox(height: 5),
-          Text('${log.studentId} · ${log.examId}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-          const SizedBox(height: 5),
-          Text(formatDate(log.outAt), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          const SizedBox(height: 4),
+          Text(
+            '${log.studentId} · ${log.hall}',
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Invigilator: ${log.approvedBy}',
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.access_time, size: 14, color: Colors.black54),
+              const SizedBox(width: 4),
+              Text(
+                '${formatDate(log.outAt)} · ${formatTime(log.outAt)} - ${log.inAt != null ? formatTime(log.inAt!) : "OUT"}',
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
+              ),
+              if (isOvertime) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.warning, size: 14, color: Colors.red),
+              ]
+            ],
+          ),
         ],
       ),
     );

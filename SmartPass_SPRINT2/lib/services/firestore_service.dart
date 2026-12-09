@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/exam.dart';
 import '../models/washroom_break.dart';
+import '../models/break_record.dart';
 
 class FirestoreService {
   FirestoreService._();
@@ -95,8 +96,8 @@ class FirestoreService {
     });
   }
 
-    // Get completed washroom breaks for a specific exam/course
-  Stream<List<WashroomBreak>> getCompletedBreaksForCourse(String courseCode) {
+    // --- NEW FUNCTION FOR HALL MOVEMENT LOGS ---
+  Stream<List<BreakRecord>> getCompletedBreaksForCourse(String courseCode) {
     return _db
         .collection('washroomBreaks')
         .where('examId', isEqualTo: courseCode)
@@ -104,7 +105,7 @@ class FirestoreService {
         .orderBy('outAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => WashroomBreak.fromDoc(doc))
+            .map((doc) => BreakRecord.fromDoc(doc))
             .toList());
   }
 
@@ -122,5 +123,19 @@ class FirestoreService {
       'phone': phone,
       'faculty': faculty,
     });
+  }
+
+   Future<List<String>> getRegisteredExamIds() async {
+    final snapshot = await _db.collection('washroomBreaks').get();
+    
+    // Extract unique examIds from the documents
+    final Set<String> examIds = {};
+    for (var doc in snapshot.docs) {
+      final examId = doc.data()['examId'] as String?;
+      if (examId != null && examId.isNotEmpty) {
+        examIds.add(examId);
+      }
+    }
+    return examIds.toList();
   }
 }
