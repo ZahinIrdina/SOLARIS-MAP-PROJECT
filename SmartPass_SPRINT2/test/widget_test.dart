@@ -1,30 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:smart_pass/main.dart';
+import 'package:smart_pass/models/break_record.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('BreakRecord elapsed time respects inAt and overtime limit', () {
+    final outAt = DateTime(2026, 12, 7, 9);
+    final record = BreakRecord(
+      id: 'break-1',
+      examId: 'exam-1',
+      studentId: 'A24CS5001',
+      studentName: 'Nurul B. Samad',
+      seatNumber: '12',
+      gender: 'Female',
+      hall: 'DK8',
+      approvedBy: 'Recorder',
+      metalDetectorChecked: true,
+      outAt: outAt,
+      inAt: outAt.add(const Duration(minutes: 16)),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(
+      record.elapsed(outAt.add(const Duration(hours: 1))),
+      const Duration(minutes: 16),
+    );
+    expect(record.initials, 'NS');
+    expect(
+      record.isOvertime(
+        outAt.add(const Duration(minutes: 16)),
+        const Duration(minutes: 15),
+      ),
+      isTrue,
+    );
   });
 }
