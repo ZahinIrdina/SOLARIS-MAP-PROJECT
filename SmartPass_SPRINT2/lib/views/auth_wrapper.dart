@@ -42,13 +42,13 @@ class _StudentGate extends StatelessWidget {
         if (base.idNumber.isEmpty) return StudentDashboard(profile: base);
 
         return StreamBuilder<UserProfile?>(
-          stream: UserService.instance.watchProfile(
-            UserRole.student,
-            base.idNumber,
-          ),
+          stream: UserService.instance.watchProfile(user.uid),
           initialData: base,
-          builder: (context, p) =>
-              StudentDashboard(profile: p.data ?? base),
+          builder: (context, p) {
+            return StudentDashboard(
+              profile: p.data ?? base,
+            );
+          },
         );
       },
     );

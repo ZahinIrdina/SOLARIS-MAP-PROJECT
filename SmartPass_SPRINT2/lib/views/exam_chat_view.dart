@@ -48,6 +48,7 @@ class _ExamChatViewState extends State<ExamChatView> {
     super.dispose();
   }
 
+  
   Future<void> _sendMessage() async {
     final message = _messageController.text.trim();
     final user = _currentUser;
@@ -67,12 +68,31 @@ class _ExamChatViewState extends State<ExamChatView> {
       final senderName =
           userDoc.data()?['name']?.toString() ?? 'Invigilator';
 
-      await _messagesCollection.add({
+      // Create a batch to save the message and update the exam.
+      final batch = _db.batch();
+
+      // Generate a new message document reference.
+      final messageRef = _messagesCollection.doc();
+
+      // Save the message.
+      batch.set(messageRef, {
         'senderUid': user.uid,
         'senderName': senderName,
         'message': message,
         'sentAt': FieldValue.serverTimestamp(),
       });
+
+      // Update the parent examination document.
+      final examRef = _messagesCollection.parent!;
+
+      batch.update(examRef, {
+        'lastMessage': message,
+        'lastMessageAt': FieldValue.serverTimestamp(),
+        'lastMessageSenderId': user.uid,
+      });
+
+      // Save both changes together.
+      await batch.commit();
 
       _messageController.clear();
     } catch (e) {
@@ -93,6 +113,7 @@ class _ExamChatViewState extends State<ExamChatView> {
       }
     }
   }
+
 
   String _formatTime(Timestamp? timestamp) {
     if (timestamp == null) return '';

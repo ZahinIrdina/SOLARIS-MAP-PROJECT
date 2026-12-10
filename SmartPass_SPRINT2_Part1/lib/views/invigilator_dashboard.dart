@@ -23,6 +23,7 @@ import 'break_detail_view.dart';
 
 import 'examination_details_view.dart';
 import 'in_app_chat_view.dart';
+import 'assigned_examination_view.dart';
 
 const kMaroon = Color(0xFF990000);
 const kDarkGrey = Color(0xFF444444);
@@ -427,9 +428,7 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => ExaminationDetailsView(
-                            examId: kBreakExamId,
-                          ),
+                          builder: (_) => const AssignedExaminationsView(),
                         ),
                       );
                     } else if (

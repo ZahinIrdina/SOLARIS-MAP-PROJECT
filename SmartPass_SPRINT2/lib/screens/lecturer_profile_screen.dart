@@ -25,7 +25,7 @@ class LecturerProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<UserProfile?>(
-      stream: UserService.instance.watchProfile(profile.role, profile.idNumber),
+      stream: UserService.instance.watchProfile(profile.uid),
       initialData: profile,
       builder: (context, snap) {
         final p = snap.data ?? profile;
